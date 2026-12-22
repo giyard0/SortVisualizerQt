@@ -208,12 +208,17 @@ void generateNewData()
 {
     //Тут задается общее количество переменных. и генерируются данные
     const int SIZE = 16;
-    //int *arr = createArray(SIZE, g.genMin, g.genMax, g.arrayType);
-    //createListFromArray(g.head, arr)
+    //очищаю старый список , чтобы избежать утечек памяти при повторной генерации
+    clearList(&g.head);
+
+    // Я генерирую временный массив и строю из него односвязный список.
+    int *arr = crateArray(SIZE, g.genMin, g.genMax, g.arrayType);
+    buildListFromArray(&g.head, arr, SIZE);
+    free(arr);// Я освобождаю временный массив, он больше не нужен
     //Инициализация состояния g
-//    g.size     = SIZE;
-//    g.maxValue = findMax(g.head);
-//    if (g.maxValue < 1) g.maxValue = 1;
+    g.size     = SIZE;
+    g.maxValue = findMax(g.head);
+    if (g.maxValue < 1) g.maxValue = 1;
 }
 
 // ============================================================
@@ -343,7 +348,9 @@ bool someSort()
         // Если mas[i] > mas[i+1]
         if (g.iNode->value > g.jNode->value) {
             // Меняем местами значения
-            std::swap(g.iNode->value, g.jNode->value);
+            int masi = g.iNode->value;
+            g.iNode->value = g.jNode->value;
+            g.jNode->value = masi;
             g.swaps++;
 
 
@@ -365,12 +372,12 @@ bool someSort()
     return false;
 }
 // -------------------- Insertion --------------------
-bool stepInsertion()
-{
+//bool stepInsertion()
+//{
     //Эта функция не нужна, убрать!
 
-    return false;
-}
+    //return false;
+//}
 
 // ============================================================
 //                   Рисуем bars. Эту функцию смотрим внимательно
@@ -466,7 +473,7 @@ public:
 
         comboAlgo = new QComboBox;
         comboAlgo->addItem("Bubble Sort");
-        comboAlgo->addItem("Your SORT!!!!!!");
+        comboAlgo->addItem("Моя сортировка 1.2");
 
 
 
@@ -582,6 +589,7 @@ private slots:
 
         switch (g.algo) {
         case 0: done = stepBubble();     break;
+        case 1:done=someSort();          break;
 
         }
 
@@ -659,11 +667,11 @@ private:
     void updateStats()
     {
         // что здесь объявляем????
-        const char* names[] = {"Bubble"};
+        const char* algoName = (g.algo == 0) ? "Bubble" : "Моя сортировка (1.2)";
 
         statsLabel->setText(
             QString("[%1]   Сравнений: %2    Обменов: %3    Элементов: %4")
-                .arg(names[g.algo])
+                .arg(algoName)
                 .arg(g.comparisons)
                 .arg(g.swaps)
                 .arg(g.size));
