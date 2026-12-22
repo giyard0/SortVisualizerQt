@@ -24,6 +24,8 @@
 #include <QRandomGenerator>
 #include <algorithm>
 #include <vector>
+#include <stdlib.h>
+#include <time.h>
 
 // ============================================================
 struct Node {
@@ -111,7 +113,20 @@ void clearList(Node** head)
 //Создание списка из массива
 void buildListFromArray(Node** head, int *mas, int size)
 {
-    //????????????????????
+    *head = nullptr;
+    Node* tail = nullptr;
+
+    for (int i = 0; i < size; i++) {
+        Node* n = createNode(mas[i]);
+        if (*head == nullptr) {
+            *head = n;
+            tail = n;
+        } else {
+            tail->next = n;
+            tail = n;
+        }
+    }
+
 }
 
 
@@ -128,7 +143,63 @@ int findMax(Node* head)
 //                     Генерация данных. Тут используем вашу функцию по генерации данных
 // ============================================================
 
-//int * crateArray(int size, int minVal, int maxVal, int type)
+int * crateArray(int size, int minVal, int maxVal, int type)
+{
+    // Я выделяю память под временный массив
+    int *mas = (int*)malloc(sizeof(int) * size);
+
+    // на всякий случай если ввсети границы наоборот
+    if (minVal > maxVal) {
+        int tmp = minVal;
+        minVal = maxVal;
+        maxVal = tmp;
+    }
+
+    // Я инициализирую генератор псевдослучайных чисел.
+    srand((unsigned)time(NULL));
+
+    int i;
+    switch (type) {
+    case 0: // Случайный: числа из [minVal..maxVal]
+        for (i = 0; i < size; i++)
+            mas[i] = minVal + rand() % (maxVal - minVal + 1);
+        break;
+
+    case 1: { // Обратный порядок: maxVal, maxVal-1, ...
+        // Я считаю, сколько уникальных чисел в диапазоне,
+        // чтобы через % не выйти за границы.
+        int range_size = maxVal - minVal + 1;
+        for (i = 0; i < size; i++)
+            mas[i] = maxVal - (i % range_size);
+        break;
+    }
+
+    case 2: // Почти отсортированный: по возрастанию + один обмен
+        for (i = 0; i < size; i++)
+            mas[i] = minVal + i;
+
+        if (size > 2) {
+            int k = size / 2;
+            int tmp = mas[k];
+            mas[k] = mas[k + 1];
+            mas[k + 1] = tmp;
+        }
+        break;
+
+    case 3: { // Мало уникальных: три значения из диапазона
+        int mid = (minVal + maxVal) / 2;
+        for (i = 0; i < size; i++) {
+            int choice = rand() % 3;
+            if (choice == 0)      mas[i] = minVal;
+            else if (choice == 1) mas[i] = mid;
+            else                  mas[i] = maxVal;
+        }
+        break;
+    }
+    }
+
+    return mas;
+}
 
 
 
