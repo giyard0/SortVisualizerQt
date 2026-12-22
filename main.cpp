@@ -99,9 +99,13 @@ Node* createNode(int value)
 //указатель,который хранит старый адрес , хотя память уже высвобождена
 void clearList(Node** head)
 {
-    //Реализовать самостоятельно
-
-
+    // Пока список не пуст запоминаю узел,сдвигаю голову и освобождаю память
+        while (*head != nullptr) {
+            Node* tmp = *head;
+            *head = (*head)->next;
+            delete tmp;
+        }
+        *head = nullptr;
 }
 
 //Создание списка из массива
