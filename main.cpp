@@ -44,38 +44,38 @@ enum VisPhase {
 
 //Структура которя описывает текущее состояние шага. Посмотрите на параметры. Можно модифицировать
 struct State {
-    Node* head;
-    int   size;
-    int   maxValue;
+    Node* head;//голова списка
+    int   size;//сколько всего элементов в списке
+    int   maxValue;//максимальное число (для высоты столбиков)
 
     int   algo;                 // 0 Bubble, 1 Your Method
 
-    int   genMin;
-    int   genMax;
-    int   arrayType;
+    int   genMin;//нижняя граница генерации чисел
+    int   genMax;//верхняя граница генерации чисел
+    int   arrayType;//тип массива
 
     // Индексы алгоритма
-    int   pass;
+    int   pass;//номер прохода
     Node* iNode;                // внешний индекс  → ЗЕЛЁНЫЙ
     Node* jNode;                // внутренний индекс → ЖЁЛТЫЙ
     Node* minNode;              // для Selection
-    int   key;
-    bool  innerStarted;
+    int   key;//запасная переменная
+    bool  innerStarted;//флаг который говорит о том , что внутренний цикл bubble начался
 
     // Подсветка сравнения
-    Node* comparing1;
-    Node* comparing2;
+    Node* comparing1;//первый эдем
+    Node* comparing2;//второй элем
 
     // Управление фазами
-    VisPhase phase;
+    VisPhase phase;//текущ фаза
     int      blinkLeft;         // сколько тиков мигания осталось
 
-    int   comparisons;
-    int   swaps;
+    int   comparisons;//счетчик сравнений
+    int   swaps;//счетчик обменов
 
-    bool  running;
-    bool  finished;
-    int   speedMs;
+    bool  running;//идет ли сортировка
+    bool  finished;//завершена ли она
+    int   speedMs;//задержка таймера
 };
 
 
@@ -103,25 +103,27 @@ void clearList(Node** head)
 {
     // Пока список не пуст запоминаю узел,сдвигаю голову и освобождаю память
         while (*head != nullptr) {
-            Node* tmp = *head;
-            *head = (*head)->next;
-            delete tmp;
+            Node* tmp = *head;//запом текущ голову во врем указ
+            *head = (*head)->next;//сдвиг голов на следующ узел
+            delete tmp;//освобождаем память старого узла
         }
-        *head = nullptr;
+        *head = nullptr;//обнуляем голову-список точно пустой
 }
 
 //Создание списка из массива
+//строится односвязный список из переданного массива
+//head передается через Node**,чтобы изменить именно g.head снаружи
 void buildListFromArray(Node** head, int *mas, int size)
 {
-    *head = nullptr;
-    Node* tail = nullptr;
+    *head = nullptr;//пустой список
+    Node* tail = nullptr;//держим хвост , чтобы добавлять узлы в конец без обхода списка
 
     for (int i = 0; i < size; i++) {
-        Node* n = createNode(mas[i]);
-        if (*head == nullptr) {
+        Node* n = createNode(mas[i]);//создаем узел со значением из массива
+        if (*head == nullptr) {//если список пуст-узел станет головой
             *head = n;
             tail = n;
-        } else {
+        } else {//иначе прицепояем узел после хвоста и сдвигается хвост
             tail->next = n;
             tail = n;
         }
@@ -129,7 +131,7 @@ void buildListFromArray(Node** head, int *mas, int size)
 
 }
 
-
+//поиск максимального числа в списке , чтобы затем нормировать высоту столбиков
 int findMax(Node* head)
 {
     if (!head) return 1;
@@ -253,7 +255,7 @@ void resetAlgorithmState()
 //    PhaseAction→ делаем сравнение/обмен и готовим следующий ход
 // ============================================================
 
-void startBlink(Node* a, Node* b)
+void startBlink(Node* a, Node* b)//мигание для двух сравниваемых элементов
 {
     g.comparing1 = a;
     g.comparing2 = b;
@@ -383,7 +385,7 @@ bool someSort()
 //                   Рисуем bars. Эту функцию смотрим внимательно
 // ============================================================
 
-void drawBars(QPainter &p, int w, int h)
+void drawBars(QPainter &p, int w, int h)//рисуются столбики,из значения
 {
     p.fillRect(0, 0, w, h, QColor(24, 24, 30));
 
@@ -396,10 +398,10 @@ void drawBars(QPainter &p, int w, int h)
     int maxH = h - 52;
     int x = 12;
 
-    bool blinkOn = (g.blinkLeft % 2 == 1);
-
+    bool blinkOn = (g.blinkLeft % 2 == 1);//четный либо нечетнвй тик мигания
+//проходим по списку от головы до конца и рисуем каждый узел
     for (Node* node = g.head; node; node = node->next) {
-        int barH = (node->value * maxH) / g.maxValue;
+        int barH = (node->value * maxH) / g.maxValue;//высота пропорц значению
         if (barH < 4) barH = 4;
         int y = h - barH - 32;
 
